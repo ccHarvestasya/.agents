@@ -12,3 +12,4 @@ jobs:
           node-version: '22'
       - run: node scripts/validate.mjs
       - run: node scripts/test-partial-stage.mjs
+      - run: node scripts/test-git-isolation.mjs

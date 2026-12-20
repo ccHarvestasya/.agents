@@ -6,7 +6,14 @@ import { join, dirname, resolve } from 'node:path';
 
 const temporaryRoot = resolve(tmpdir());
 const repository = mkdtempSync(join(temporaryRoot, 'skill-git-test-'));
-const git = (...args) => execFileSync('git', args, { cwd: repository, encoding: 'utf8' }).trim();
+// Git hooks can pass repository-specific settings to child processes.
+const gitEnv = Object.fromEntries(Object.entries(process.env)
+  .filter(([name]) => !name.toUpperCase().startsWith('GIT_')));
+const git = (...args) => execFileSync('git', args, {
+  cwd: repository,
+  env: gitEnv,
+  encoding: 'utf8',
+}).trim();
 const file = join(repository, 'sample.txt');
 
 try {
