@@ -1,0 +1,170 @@
+# 汎用アプリケーション開発スキル
+
+Claude CodeとCodexを利用して、アプリケーションの要件定義、設計、実装、レビュー、検証を行うためのスキル集です。
+開発言語やフレームワークを限定せず、対象プロジェクトの規約と開発方式に合わせて利用できます。
+
+## スキル一覧
+
+| スキル | 機能 |
+| --- | --- |
+| [project-coordinator](skills/project-coordinator/SKILL.md) | 工程の選択、作業計画、進行管理 |
+| [development-author](skills/development-author/SKILL.md) | 要件定義、基本設計、詳細設計、実装・試験、README作成 |
+| [development-review](skills/development-review/SKILL.md) | 要件、設計、実装・試験の品質レビュー |
+| [produce-and-review](skills/produce-and-review/SKILL.md) | 製作、独立レビュー、修正、再検証の連携 |
+| [git-commit](skills/git-commit/SKILL.md) | 差分確認、コミットメッセージの作成、コミット |
+
+作成・レビューの共通規則やモデル選択規則は、`skills/` 配下の共通資料にまとめています。スキル間の参照を維持するため、ディレクトリ構成を保ったまま導入してください。
+
+## Git Subtreeによる導入
+
+Git Subtreeを利用すると、開発対象のリポジトリ内でスキル集を管理できます。導入したファイルは対象リポジトリの履歴に含まれるため、チームメンバーも通常の `git clone` で取得できます。
+
+### 前提
+
+- GitとGit Subtreeが利用できること。
+- Claude CodeとCodex CLIが利用できること（両AIを連携させる場合）。
+- 導入・更新を行うリポジトリの作業ツリーがクリーンであること。
+
+```sh
+git status --short
+git subtree -h
+claude --version
+codex --version
+```
+
+### 初回導入
+
+利用先リポジトリのルートで次のコマンドを実行します。
+`.agents/` がすでに存在する場合は、既存の内容を確認し、必要な移行を済ませてから導入してください。
+
+```sh
+git subtree add --prefix=.agents https://github.com/ccHarvestasya/.agents.git main --squash
+```
+
+導入後の構成は次のとおりです。
+
+```text
+your-project/
+├── .agents/
+│   ├── skills/
+│   │   ├── development-author/
+│   │   ├── development-review/
+│   │   ├── git-commit/
+│   │   ├── produce-and-review/
+│   │   ├── project-coordinator/
+│   │   └── 各種共通資料/
+│   ├── templates/
+│   │   └── AGENTS.md
+│   ├── LICENSE
+│   └── README.md
+└── AGENTS.md
+```
+
+`--squash` でスキル集の履歴をまとめて取り込みます。導入先の履歴はGit Subtreeによって更新されます。
+
+### 更新
+
+同じリポジトリのルートで次を実行すると、上流の `main` ブランチに公開された変更を取り込めます。
+
+```sh
+git subtree pull --prefix=.agents https://github.com/ccHarvestasya/.agents.git main --squash
+```
+
+更新時に導入先で変更したファイルとの競合が発生した場合は、通常のGitマージと同様に内容を確認して解消します。
+
+参照先を変更する場合は、導入・更新の両方で同じ `--prefix` と履歴取り込み方式を使用してください。
+
+## エージェントの設定
+
+### 1. プロジェクト固有の規約
+
+[AGENTS.mdテンプレート](templates/AGENTS.md) を利用先リポジトリのルートにコピーし、正式資料、成果物の出力先、検証コマンド、開発工程、Git運用を記入します。
+
+ルートに既存の `AGENTS.md` がある場合は、必要な項目を既存の内容に統合してください。Claude Code用の既存の `CLAUDE.md` がある場合も、その規約を確認します。
+
+### 2. Codex
+
+Codexは利用先リポジトリの `.agents/skills/` に配置されたスキルを検出します。Git Subtreeでの導入後、リポジトリのルートから起動してください。
+
+```sh
+codex
+```
+
+スキルの配置仕様は [Codexの公式ドキュメント](https://learn.chatgpt.com/docs/build-skills) を参照してください。
+
+### 3. Claude Code
+
+Claude Codeが `.claude/skills/` から同じスキル集を読み込めるように、`.agents/skills/` へのリンクを作成します。
+
+次のコマンドは利用先リポジトリのルートで実行します。`.claude/skills/` が存在しない場合に使用してください。
+
+#### Windows（PowerShell）
+
+ディレクトリジャンクションを利用します。
+
+```powershell
+New-Item -ItemType Directory -Path .claude -Force | Out-Null
+New-Item -ItemType Junction -Path .claude/skills -Target (Resolve-Path .agents/skills).Path
+```
+
+#### Linux・macOS
+
+シンボリックリンクを利用します。
+
+```sh
+mkdir -p .claude
+ln -s ../.agents/skills .claude/skills
+```
+
+すでに `.claude/skills/` がある場合は、そのディレクトリを保持し、`.agents/skills/` 配下の各ディレクトリを個別にリンクします。以下は `development-author` の例です。
+
+```powershell
+# Windows
+New-Item -ItemType Junction -Path .claude/skills/development-author -Target (Resolve-Path .agents/skills/development-author).Path
+```
+
+```sh
+# Linux・macOS
+ln -s ../../.agents/skills/development-author .claude/skills/development-author
+```
+
+他の4つのスキルと、`author-common`、`review-common`、`project-common`、`human-common` にも同様のリンクを作成してください。同名ディレクトリがある場合は、既存スキルとの競合を確認してから設定します。
+
+Windowsのジャンクションは各端末で作成します。Gitのステージ対象にリンク先のファイルが重複して含まれないよう、対象プロジェクトの除外設定を利用してください。Linux・macOSで相対シンボリックリンクを共有する場合は、他の端末のリンク対応状況を確認してください。
+
+リンクを設定したらリポジトリのルートからClaude Codeを起動します。
+
+```sh
+claude
+```
+
+スキルの配置とリンクの仕様は [Claude Codeの公式ドキュメント](https://code.claude.com/docs/en/skills) を参照してください。
+
+## 使用方法
+
+Claude Codeでは `/スキル名`、Codexでは `$スキル名` で対象スキルを指定します。
+
+| 作業 | 呼び出し例 |
+| --- | --- |
+| 開発計画の相談 | `/project-coordinator 現在の要件から実装計画を整理して` |
+| 要件定義・実装 | `/development-author ログイン機能を実装して` |
+| 実装レビュー | `$development-review ログイン機能の差分をレビューして` |
+| 製作と独立レビュー | `/produce-and-review ログイン機能を実装し、レビューして` |
+| コミットメッセージ | `/git-commit 変更内容からコミットメッセージを作成して` |
+
+製作・独立レビューの連携には `produce-and-review` を明示的に指定します。
+
+## AIの役割分担とモデル選択
+
+| 役割 | 通常の実行環境 |
+| --- | --- |
+| 進行管理、要件定義、設計、実装、修正、自己確認 | Claude Code |
+| 独立レビュー、指摘追跡、再レビュー | Codex |
+
+調査や文書整理、通常実装、複雑な設計、レビューなどの難易度に応じてモデルを選択し、処理コストと品質の両立を図ります。設定の詳細は [モデル選択・実行環境](skills/project-common/model-routing.md) を参照してください。
+
+片方のAIが利用上限やサービス障害、権限制約などによって利用できない場合は、代替構成をユーザーに提示します。明示承認を得た場合に限り、もう片方のAIで製作・レビューを継続します。単一AI構成でも独立レビューは別セッションで実施します。
+
+## ライセンス
+
+[Apache License 2.0](LICENSE)
