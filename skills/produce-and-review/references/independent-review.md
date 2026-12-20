@@ -1,6 +1,6 @@
 # 独立レビューと指摘追跡の隔離実行
 
-通常は Codex、利用制限による承認済み代替時は Claude Code を実行主体とする。モデル・推論設定は [モデル選択規則](../../project-common/model-routing.md)、判定・指摘採用基準は [レビュー共通規則](../../review-common/review-playbook.md) に従う。
+実行主体はモデル選択規則に従う。モデル・推論設定は [モデル選択規則](../../project-common/model-routing.md)、判定・指摘採用基準は [レビュー共通規則](../../review-common/review-playbook.md) に従う。
 
 ## 共有する入力
 
@@ -13,11 +13,11 @@
 
 実行前に利用環境のCLIヘルプ、モデル設定、外部連携・フック・ログ設定を確認する。過去履歴を参照できる設定やレビュー結果を外部転送する設定を無効化する。隔離・読み取り権限が保証できない状態では独立レビューを実行しない。プロンプトはシェルから引数または標準入力で渡し、レビュー原文をファイルに保存しない。
 
-以下は POSIX shell の例であり、PowerShell では改行継続記号をバッククォートにするか1行で実行する。どちらも REVIEW_PROMPT に実際の指示を設定する。モデル・推論設定は該当する表の値を指定する。高性能モデルや追跡時は対応する設定に置き換える。Codex CLIの通常レビュー例（作業ディレクトリは隔離先）。
+以下は POSIX shell の例であり、PowerShell では改行継続記号をバッククォートにするか1行で実行する。どちらも REVIEW_PROMPT に実際の指示、REVIEW_MODEL に選択したモデル、<effort> に選択した推論設定を設定する。モデル・推論設定は該当する表の値を指定する。高性能モデルや追跡時は対応する設定に置き換える。Codex CLIの通常レビュー例（作業ディレクトリは隔離先）。
 
 ```sh
-codex exec --model gpt-6-luna \
-  -c 'model_reasoning_effort="high"' \
+codex exec --model "$REVIEW_MODEL" \
+  -c 'model_reasoning_effort="<effort>"' \
   -c 'approval_policy="never"' \
   -c 'history.persistence="none"' \
   -c 'features.memories=false' \
@@ -32,7 +32,7 @@ codex exec --model gpt-6-luna \
 Claude Code CLIの承認済み代替例:
 
 ```sh
-claude -p --model sonnet --no-session-persistence \
+claude -p --model "$REVIEW_MODEL" --no-session-persistence \
   --restricted --tools "Read,Grep,Glob" \
   --disallowedTools "mcp__*" --strict-mcp-config \
   --output-format text "$REVIEW_PROMPT"
@@ -46,19 +46,4 @@ ClaudeのCLIで制限オプションが利用できない場合は、同等の�
 
 指摘追跡では前回対象版・指摘ID・必須指摘・未確認ゲート、現行版、修正差分と影響範囲、反証・検証証拠を追加する。影響を受けないゲートは根拠の有効性を確認して引き継ぐ。別セッションでも指摘追跡は独立レビューとして数えない。
 
-最後の2行に、レビュー全体の正式判定と次の対応を1行ずつ、唯一の末尾コードとして出力する。
-
-| SKILL_RESULT | REVIEW_RESULT |
-| --- | --- |
-| READY | PASS |
-| REVISE | FAIL |
-| INDETERMINATE | BLOCKED |
-
-例:
-
-```text
-SKILL_RESULT: READY
-REVIEW_RESULT: PASS
-```
-
-正式報告本文と末尾コードの整合を確認し、欠落、矛盾、未知の判定、出力切り詰め、CLI異常終了は BLOCKED として扱う。親の判断で正式判定を書き換えない。
+指摘追跡、独立レビューともに [共通出力形式](../../review-common/output-format.md) の連携時の末尾判定コードを適用する。

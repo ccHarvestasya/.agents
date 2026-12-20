@@ -13,6 +13,25 @@
 
 レビュー過程の討議、チェックリストの全項目、空欄の列挙は出力しない。秘密情報、接続URI、内部パスも記載しない。ユーザーが出力形式を指定した場合はそれに従う。
 
+## 連携時の末尾判定コード
+
+produce-and-review との連携では、正式報告の最後の2行に次の対応表の値を1行ずつ出力する。これを連携判定コードの正本とする。
+
+| SKILL_RESULT | REVIEW_RESULT |
+| --- | --- |
+| READY | PASS |
+| REVISE | FAIL |
+| INDETERMINATE | BLOCKED |
+
+例
+
+```text
+SKILL_RESULT: READY
+REVIEW_RESULT: PASS
+```
+
+正式報告本文と末尾コードの整合を確認し、欠落、矛盾、未知の判定、出力切り詰め、CLI異常終了は連携上の BLOCKED とする。親の判断で正式判定を書き換えない。
+
 ## Upstream Feedback と Deferred Findings
 
 `Upstream Feedback` は、現在のレビュー対象より上流にある正式な Requirement / Design / Specification または既存の正式な decision の不足、曖昧さ、矛盾を返すための独立した記録 lane である。各 entry は次を含める。
