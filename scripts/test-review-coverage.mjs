@@ -27,6 +27,11 @@ assert.equal(verify({ ...base, documents: [{ id: 'empty', lines: 0, ranges: [] }
 verify({ ...base, documents: [{ id: 'v1/doc', lines: 5, ranges: [[0, 3]] }] }, 2);
 verify({ ...base, documents: [{ id: 'v1/doc', lines: 5, ranges: [[3, 6]] }] }, 2);
 verify({ ...base, checked: null }, 2);
+verify({ ...base, documents: [{ id: 'v1/doc', lines: 5, required: null, ranges: [[1, 5]] }] }, 2);
+verify({ ...base, documents: [{ id: '  \t', lines: 5, ranges: [[1, 5]] }] }, 2);
+verify({ ...base, expected: [' \t'], checked: [' \t'] }, 2);
+verify({ ...base, checked: [...base.checked, '  '] }, 2);
+assert.equal(verify({ ...base, documents: [{ id: 'v1/doc', lines: 5, required: [], ranges: [] }] }, 0).complete, true);
 assert.equal(run(['check'], '{bad json').status, 2);
 
 const dir = mkdtempSync(join(tmpdir(), 'review-coverage-'));
@@ -39,8 +44,25 @@ try {
   assert.equal(run(['read', file, '1', '4']).status, 2);
   writeFileSync(file, 'a\n'.repeat(161));
   assert.equal(run(['read', file, '1', '161']).status, 2);
+  writeFileSync(file, 'a'.repeat(11997));
+  const boundary = run(['read', file, '1', '1']);
+  assert.equal(boundary.status, 0, boundary.stderr);
+  assert.match(boundary.stdout, /REVIEW_RANGE_END 1-1\/1 sha256=[0-9a-f]{64}\n$/);
+  writeFileSync(file, 'a'.repeat(11998));
+  const oversized = run(['read', file, '1', '1']);
+  assert.equal(oversized.status, 2);
+  assert.match(oversized.stderr, /bounded partial-line reader/);
+  assert.equal(oversized.stdout, '');
   writeFileSync(file, 'あ'.repeat(4001));
   assert.equal(run(['read', file, '1', '1']).status, 2);
+  writeFileSync(file, 'a\rb\r');
+  const loneCr = run(['read', file, '1', '1']);
+  assert.equal(loneCr.status, 2);
+  assert.match(loneCr.stderr, /unsupported lone CR/);
+  writeFileSync(file, 'a\nb\r\nc');
+  const mixed = run(['read', file, '1', '3']);
+  assert.equal(mixed.status, 0, mixed.stderr);
+  assert.match(mixed.stdout, /1: a\n2: b\n3: c\nREVIEW_RANGE_END 1-3\/3/);
   writeFileSync(file, Buffer.from([0xff]));
   assert.equal(run(['read', file, '1', '1']).status, 2);
 } finally {

@@ -30,7 +30,7 @@ SKILL_RESULT: READY
 REVIEW_RESULT: PASS
 ```
 
-正式報告本文と末尾コードの整合・実行完了証跡を確認する。欠落、矛盾、未知の判定、出力切り詰め、CLI異常終了はまず実行状態 INTERRUPTED とし、[レビュー実行の完了管理](execution-completion.md) の条件で復旧する。復旧不能な場合のみ連携上の BLOCKED として理由・未確認範囲を報告する。親の判断で正式判定を書き換えない。途中報告に末尾判定コードを付けない。
+正式報告の受領可否・実行状態・品質判定は [レビュー実行の完了管理](execution-completion.md) の「正式報告の受領と進行判断」に従う。末尾コードは受領した正式品質判定だけを表す。欠落、矛盾、未知の判定、出力切り詰め、CLI異常終了は報告を NOT_RECEIVED とし、復旧可能なら実行状態 INTERRUPTED、復旧不能なら実行状態 BLOCKED とする。REVISE / FAIL の正式報告を受領し実行状態 BLOCKED の場合は両者を保持して停止する。報告未受領時に品質判定や末尾コードを代入しない。親の判断で正式判定を書き換えない。途中報告に末尾判定コードを付けない。
 
 ## Upstream Feedback と Deferred Findings
 

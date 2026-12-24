@@ -59,7 +59,7 @@ assert.deepEqual(permissions, [
   ['修正後の再レビュー', '可', '別途依頼時のみ'],
 ]);
 assert.match(workflow, /レビューのみの場合はここで終了する/);
-assert.match(workflow, /製作・レビューモードで FAIL の場合のみ/);
+assert.match(workflow, /製作・レビューモードで RECEIVED かつ COMPLETED かつ FAIL の場合のみ/);
 const completion = read('skills/review-common/execution-completion.md');
 for (const state of ['IN_PROGRESS', 'COMPLETED', 'INTERRUPTED', 'BLOCKED']) {
   assert.ok(completion.includes('| ' + state + ' |'));
@@ -70,6 +70,19 @@ for (const file of ['skills/development-review/SKILL.md', 'skills/project-coordi
   assert.ok(read(file).includes('execution-completion.md'), file + ': completion rules not referenced');
 }
 assert.match(completion, /CLI を終了して再呼び出しする場合は共通のレビュー呼び出し上限に含め/);
-assert.match(format, /まず実行状態 INTERRUPTED/);
-assert.match(workflow, /正式な確認完了または復旧不能を確認してから/);
+assert.match(format, /報告未受領時に品質判定や末尾コードを代入しない/);
+assert.match(workflow, /実行状態が COMPLETED または BLOCKED となったら/);
+assert.match(workflow, /RECEIVED かつ COMPLETED でなければ手順4・5へ進まない/);
+const stateRows = [...completion.matchAll(/^\| (RECEIVED|NOT_RECEIVED) \| (COMPLETED|BLOCKED|IN_PROGRESS \/ INTERRUPTED) \| (.*?) \| (.*?) \|$/gm)].map(m => m.slice(1, 4));
+assert.deepEqual(stateRows, [
+  ['RECEIVED', 'COMPLETED', 'READY / PASS'],
+  ['RECEIVED', 'COMPLETED', 'REVISE / FAIL'],
+  ['RECEIVED', 'BLOCKED', 'REVISE / FAIL'],
+  ['RECEIVED', 'BLOCKED', 'INDETERMINATE / BLOCKED'],
+  ['NOT_RECEIVED', 'IN_PROGRESS / INTERRUPTED', '未受領'],
+  ['NOT_RECEIVED', 'BLOCKED', '未受領'],
+]);
+assert.match(playbook, /中断した試行も最終枠1回・累計1回以上を消費/);
+assert.match(playbook, /代替モデル・追加費用だけの承認は再開計画や最終枠の例外承認を兼ねない/);
+assert.match(playbook, /完了済み最終レビューの再実施は禁止のまま/);
 console.log('Validated ' + skills + ' skills, ' + links + ' relative links, result codes, review-only policy.');

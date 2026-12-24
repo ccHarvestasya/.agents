@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { TextDecoder } from 'node:util';
 
 const integer = n => Number.isSafeInteger(n);
-const validId = id => typeof id === 'string' && id.length > 0;
+const validId = id => typeof id === 'string' && id.trim().length > 0;
 function requireInput(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -54,7 +54,7 @@ function check(ledger) {
   const documents = ledger.documents.map(doc => {
     requireInput(integer(doc.lines) && doc.lines >= 0 && doc.lines < Number.MAX_SAFE_INTEGER,
       doc.id + ': invalid line count');
-    const required = union(intervals(doc.required ?? (doc.lines ? [[1, doc.lines]] : []), doc.lines, doc.id));
+    const required = union(intervals(Object.hasOwn(doc, 'required') ? doc.required : (doc.lines ? [[1, doc.lines]] : []), doc.lines, doc.id));
     const actual = union(intervals(doc.ranges, doc.lines, doc.id));
     return { id: doc.id, missing: difference(required, actual), outside: difference(actual, required) };
   });
@@ -71,12 +71,15 @@ function readRange(path, first, last) {
   requireInput(path && /^[0-9]+$/.test(first ?? '') && /^[0-9]+$/.test(last ?? ''), 'read PATH START END');
   const raw = readFileSync(path);
   const content = new TextDecoder('utf-8', { fatal: true }).decode(raw);
+  requireInput(!/\r(?!\n)/.test(content), 'unsupported lone CR: use a reader with explicit line convention');
   const lines = content === '' ? [] : content.split(/\r?\n/);
   if (lines.at(-1) === '') lines.pop();
   const [start, end] = intervals([[Number(first), Number(last)]], lines.length, 'read')[0];
   requireInput(end - start < 160, 'range too large: split to at most 160 lines');
   const body = lines.slice(start - 1, end).map((line, i) => (start + i) + ': ' + line).join('\n');
-  requireInput(Buffer.byteLength(body, 'utf8') <= 12000, 'range too large: split to at most 12000 bytes');
+  requireInput(Buffer.byteLength(body, 'utf8') <= 12000, start === end
+    ? 'single numbered line exceeds 12000 UTF-8 bytes: use a bounded partial-line reader'
+    : 'range too large: split to at most 12000 UTF-8 body bytes');
   const hash = createHash('sha256').update(raw).digest('hex');
   const marker = 'REVIEW_RANGE_END ' + start + '-' + end + '/' + lines.length + ' sha256=' + hash;
   process.stdout.write(marker.replace('END', 'BEGIN') + '\n' + body + '\n' + marker + '\n');
