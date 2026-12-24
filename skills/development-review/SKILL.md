@@ -5,7 +5,7 @@ description: アプリケーションの要件、基本設計、詳細設計、�
 
 # Development Review
 
-[プロジェクト適用規則](../project-common/project-profile.md) と [レビュー共通規則](../review-common/review-playbook.md) を読む。レビューの対象版、範囲、種別、適用契約を確定する。依頼されたレビュー範囲の資料だけを読み、下流の詳細や新規機能を無断で要求しない。
+[プロジェクト適用規則](../project-common/project-profile.md) と [レビュー共通規則](../review-common/review-playbook.md) を読む。[レビュー実行の完了管理](../review-common/execution-completion.md) に従って読み取り・照合・検証を管理し、復旧可能な未確認があれば続行する。レビューの対象版、範囲、種別、適用契約を確定する。依頼されたレビュー範囲の資料だけを読み、下流の詳細や新規機能を無断で要求しない。
 
 | モード | 参照 |
 | --- | --- |

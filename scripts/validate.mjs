@@ -60,4 +60,16 @@ assert.deepEqual(permissions, [
 ]);
 assert.match(workflow, /レビューのみの場合はここで終了する/);
 assert.match(workflow, /製作・レビューモードで FAIL の場合のみ/);
+const completion = read('skills/review-common/execution-completion.md');
+for (const state of ['IN_PROGRESS', 'COMPLETED', 'INTERRUPTED', 'BLOCKED']) {
+  assert.ok(completion.includes('| ' + state + ' |'));
+}
+for (const file of ['skills/development-review/SKILL.md', 'skills/project-coordinator/SKILL.md',
+  'skills/produce-and-review/SKILL.md', 'skills/produce-and-review/references/independent-review.md',
+  'skills/review-common/review-playbook.md', 'skills/review-common/output-format.md']) {
+  assert.ok(read(file).includes('execution-completion.md'), file + ': completion rules not referenced');
+}
+assert.match(completion, /CLI を終了して再呼び出しする場合は共通のレビュー呼び出し上限に含め/);
+assert.match(format, /まず実行状態 INTERRUPTED/);
+assert.match(workflow, /正式な確認完了または復旧不能を確認してから/);
 console.log('Validated ' + skills + ' skills, ' + links + ' relative links, result codes, review-only policy.');
