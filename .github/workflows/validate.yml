@@ -13,3 +13,4 @@ jobs:
       - run: node scripts/validate.mjs
       - run: node scripts/test-partial-stage.mjs
       - run: node scripts/test-git-isolation.mjs
+      - run: node scripts/test-review-coverage.mjs
