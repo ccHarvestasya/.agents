@@ -69,6 +69,7 @@ your-project/
 │   │   └── 各種共通資料/
 │   ├── templates/
 │   │   └── AGENTS.md
+│   ├── AGENTS.md   # スキル集自体の開発用（利用先には適用しない）
 │   ├── LICENSE
 │   └── README.md
 └── AGENTS.md
@@ -178,6 +179,12 @@ Claude Codeでは `/スキル名`、Codexでは `$スキル名` で対象スキ�
 調査や文書整理、通常実装、複雑な設計、レビューなどの難易度に応じてモデルを選択し、処理コストと品質の両立を図ります。選択基準は [モデル選択・実行環境](skills/project-common/model-routing.md)、既定のモデル名は [標準モデル設定](skills/project-common/model-settings.md) を参照してください。利用先の AGENTS.md で使用可能なAI、設定ファイル、費用・代替承認方針を指定できます。
 
 片方のAIが利用上限やサービス障害、権限制約などによって利用できない場合は、代替構成をユーザーに提示します。事前承認済みの範囲または個別承認に従って代替AIで継続します。単一AI構成でも独立レビューは別セッションで実施します。
+
+## スキル集自体の開発
+
+このリポジトリを改修するときは、ルートの [AGENTS.md](AGENTS.md) に従います。`skills/` と `templates/` は評価・改修の対象であり、改修の手順としては適用しません。
+
+この `AGENTS.md` は、Git Subtreeで取り込んだ利用先の開発には適用しません。利用先の規約は、[AGENTS.mdテンプレート](templates/AGENTS.md) から利用先のルートに作成してください。ルートの規約を `AGENTS.md` だけで運用する利用先では、Claude Codeが `.agents/` 内のファイルを直接開いたときに、この `AGENTS.md` も読み込むことがあります。Claude Codeでの読み込み自体を避けるには、利用先の `.claude/settings.json` で `claudeMdExcludes` に `**/.agents/AGENTS.md` を指定します。Codexは、利用先の `.agents/` 内で起動すると両方の規約を読み込むため、利用先のルートで起動してください。
 
 ## スキルの検証
 
