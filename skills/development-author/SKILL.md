@@ -5,7 +5,7 @@ description: アプリケーションの要件定義、基本設計、詳細設�
 
 # Development Author
 
-[プロジェクト適用規則](../project-common/project-profile.md) と [作成共通規則](../author-common/author-playbook.md) を読む。対象、依頼範囲、適用契約、成果物、必要な確認を確定する。新規開発や軽微な修正で、存在しない工程・文書・承認を一律に要求しない。
+[プロジェクト適用規則](../project-common/project-profile.md) と [作成共通規則](../author-common/author-playbook.md) を読む。対象、依頼範囲、適用契約、成果物、必要な確認を確定する。[開発プロファイル](../project-common/development-profile.md) の必要条件を確認し、新規開発や軽微な修正で不要な工程・文書・承認を一律に要求しない。
 
 ## 作成モード
 
