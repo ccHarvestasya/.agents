@@ -13,7 +13,7 @@
 
 - Audience: [type_1 | type_2 | type_3]
 - Criticality: [low | medium | high]
-- 提供先・対象範囲：[提供する相手と対象の配布物]
+- 提供先・対象範囲：[提供する相手と対象の配布物・版]
 - 影響度の根拠：[障害で失われるもの、影響先、復旧可能性]
 - Success Criteria: [観測可能な成功条件]
 - Why not DIY?: [Type 3 は必須。既存製品や自作より選ぶ理由]
