@@ -111,4 +111,7 @@ assert.deepEqual(audience, [
 assert.match(profile, /開発対象を誰に提供することを目的とするかだけで決める/);
 assert.match(profile, /利用環境、利用人数、利用条件への合意、保守体制、課金の有無、ソースコードの公開範囲、障害時の影響度は分類に使わず/);
 assert.match(profile, /重大な影響があれば high、low の条件をすべて満たせば low、それ以外は medium とする/);
+assert.match(profile, /今回開発する版の提供先で分類し、宣言に対象の版を示す/);
+assert.match(profile, /Audience を未確定とし、推奨案を示して利用者に確認する/);
+assert.match(read('skills/produce-and-review/references/independent-review.md'), /認証情報は、レビュー担当が実行するコマンドやツールから読める状態にしない/);
 console.log('Validated ' + skills + ' skills, ' + links + ' relative links, result codes, review-only policy.');
