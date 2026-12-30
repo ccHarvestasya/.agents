@@ -9,16 +9,16 @@
 
 ## 開発プロファイル
 
-<!-- 型と影響度は別々に選ぶ。既存プロジェクトへの導入は利用者が承認し、対象範囲を明確にする。規則は .agents/skills/project-common/development-profile.md を参照。 -->
+<!-- 型と影響度は別々に選ぶ。Audience は誰に提供することを目的とするかだけで選ぶ。既存プロジェクトへの導入は利用者が承認し、対象範囲を明確にする。規則は .agents/skills/project-common/development-profile.md を参照。 -->
 
 - Audience: [type_1 | type_2 | type_3]
 - Criticality: [low | medium | high]
-- 想定利用者・対象範囲：[利用者と配布物・利用環境]
+- 提供先・対象範囲：[提供する相手と対象の配布物]
 - 影響度の根拠：[障害で失われるもの、影響先、復旧可能性]
 - Success Criteria: [観測可能な成功条件]
 - Why not DIY?: [Type 3 は必須。既存製品や自作より選ぶ理由]
 - Primary Moat: [Type 3 は必須。trust | data_network | friction | craft_spec | agent_ui]
-- 配布・更新・保守責任：[Type 2・3 は必須。対応する担当・方法または正式資料]
+- 利用環境・配布・更新・保守責任：[Type 2・3 は必須。対象環境と、対応する担当・方法または正式資料。継続保守しない場合はその旨、対応期間、終了時の扱い]
 
 ## 正式資料
 

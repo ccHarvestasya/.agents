@@ -101,4 +101,14 @@ assert.match(profile, /既存プロジェクトに宣言がない場合は従来
 assert.match(profile, /既存の承認・凍結・仕様・検証・依頼されたレビューは下限/);
 assert.match(profile, /重大な契約や保護条件を新設・変更する作業は独立レビュー必須/);
 assert.match(profile, /レビューだけの依頼では成果物を編集しない/);
+assert.match(profile, /初回・指摘追跡・最終のどれを実施するかは \[同スキルの手順\]/);
+const audience = [...profile.matchAll(/^\| (type_[123]) \| ([^|]+) \| [^|]+ \|$/gm)].slice(0, 3).map(match => match.slice(1, 3));
+assert.deepEqual(audience, [
+  ['type_1', '自分だけが使うことを目的とする'],
+  ['type_2', '自分以外を含む、限定した利用者への提供を目的とする'],
+  ['type_3', '利用者を限定しない提供を目的とする'],
+]);
+assert.match(profile, /開発対象を誰に提供することを目的とするかだけで決める/);
+assert.match(profile, /利用環境、利用人数、利用条件への合意、保守体制、課金の有無、ソースコードの公開範囲、障害時の影響度は分類に使わず/);
+assert.match(profile, /重大な影響があれば high、low の条件をすべて満たせば low、それ以外は medium とする/);
 console.log('Validated ' + skills + ' skills, ' + links + ' relative links, result codes, review-only policy.');
